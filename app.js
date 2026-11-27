@@ -17,6 +17,8 @@ const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getT
 const diaKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const mesKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 100 + d.getMonth() + 1; };
 const mesNombre = m => new Date(Math.floor(m / 100), m % 100 - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+const mesPrev = (m = mesKey()) => m % 100 === 1 ? (Math.floor(m / 100) - 1) * 100 + 12 : m - 1;
+const fechaCorta = t => new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
 const pctFmt = p => (Math.round(p * 10) / 10).toLocaleString('es-AR') + '%';
 const hora = t => { const d = new Date(t); return (t >= hoy0() ? 'Hoy ' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + ' ') + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); };
 const DEF_PRODS = [{ n: 'Alfajor', p: 900 }, { n: 'Agua 500 ml', p: 800 }, { n: 'Jugo', p: 1000 }, { n: 'Galletitas', p: 700 }, { n: 'Fruta', p: 500 }, { n: 'Sándwich', p: 1800 }, { n: 'Barra de cereal', p: 600 }, { n: 'Chocolatada', p: 1100 }];
@@ -32,7 +34,7 @@ const errTxt = e => ({ 'auth/invalid-credential': 'Email o contraseña incorrect
 
 // ---------- estado ----------
 let S = {};
-const reset = user => { S = { mesK: [], allMes: [], pMes: mesKey(), user, plat: null, platLoaded: false, isOwner: false, kioscos: [], hijos: [], movsPadre: [], kid: null, pend: [], hoy: [], cur: null, curMovs: [], allHoy: [], allPend: [] }; };
+const reset = user => { S = { mesK: [], prevK: [], liqK: [], liqMes: [], allMes: [], pMes: mesKey(), user, plat: null, platLoaded: false, isOwner: false, kioscos: [], hijos: [], movsPadre: [], kid: null, pend: [], hoy: [], cur: null, curMovs: [], allHoy: [], allPend: [] }; };
 reset(null);
 let sel = null, cart = [], editProds = null, ajFor = null, unsub = {}, scanner = null;
 const stop = k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } };
@@ -120,7 +122,11 @@ function main(auth, db) {
     if (!id) return;
     unsub.pend = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('estado', '==', 'pendiente')), s => {
       S.pend = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.ts - b.ts); route(); }, e => console.warn(e));
-    stop('mesK'); S.mesK = [];
+    stop('mesK'); stop('prevK'); stop('liqK'); S.mesK = []; S.prevK = []; S.liqK = [];
+    unsub.prevK = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('mes', '==', mesPrev())), s => {
+      S.prevK = s.docs.map(d => d.data()); route(); }, e => console.warn(e));
+    unsub.liqK = onSnapshot(query(collection(db, 'liquidaciones'), where('kiosco', '==', id)), s => {
+      S.liqK = s.docs.map(d => ({ id: d.id, ...d.data() })); route(); }, e => console.warn(e));
     unsub.mesK = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('mes', '==', mesKey())), s => {
       S.mesK = s.docs.map(d => d.data()); route(); }, e => console.warn(e));
     unsub.hoy = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('dia', '==', diaKey())), s => {
@@ -134,7 +140,8 @@ function main(auth, db) {
     unsub.allPend = onSnapshot(query(collection(db, 'movs'), where('estado', '==', 'pendiente')), s => { S.allPend = s.docs.map(d => d.data()); route(); });
   }
 
-  function subMes() { stop('allMes'); S.allMes = [];
+  function subMes() { stop('allMes'); stop('liqMes'); S.allMes = []; S.liqMes = [];
+    unsub.liqMes = onSnapshot(query(collection(db, 'liquidaciones'), where('mes', '==', S.pMes)), s => { S.liqMes = s.docs.map(d => ({ id: d.id, ...d.data() })); route(); });
     unsub.allMes = onSnapshot(query(collection(db, 'movs'), where('mes', '==', S.pMes)), s => { S.allMes = s.docs.map(d => d.data()); route(); }); }
   const comisionDe = k => (k && typeof k.comision === 'number') ? k.comision : (S.plat?.comision || 0);
   const ventasDe = (list, kid) => list.filter(m => (!kid || m.kiosco === kid) && m.tipo === 'compra' && m.estado === 'ok').reduce((s, m) => s + m.monto, 0);
@@ -231,6 +238,14 @@ function main(auth, db) {
     $('comPct').textContent = pctFmt(pc);
     $('comTxt').textContent = pc ? `Hoki cobra el ${pctFmt(pc)} de las ventas con crédito. Resumen de ${mesNombre(mesKey())}.` : `Este kiosco no tiene comisión. Resumen de ${mesNombre(mesKey())}.`;
     $('comVta').textContent = $$(vm); $('comMonto').textContent = $$(vm * pc / 100);
+    const pm = mesPrev(), liq = S.liqK.find(l => l.mes === pm), aPagar = liq?.monto ?? Math.round(ventasDe(S.prevK) * pc / 100), alias = S.plat?.alias;
+    $('comPagar').innerHTML = !aPagar && !liq ? '' : liq?.estado === 'pagado'
+      ? `<div class="pagar ok"><div class="row"><b>Comisión de ${esc(mesNombre(pm))}</b><span class="pill ok" style="margin-left:auto">Pagada ✓</span></div><span class="mute">${$$(liq.monto)} · recibida el ${fechaCorta(liq.pagadoTs)}. ¡Gracias!</span></div>`
+      : `<div class="pagar pen"><div class="row"><b>A pagar: comisión de ${esc(mesNombre(pm))}</b><span class="pill ${liq?.estado === 'informado' ? 'inf' : 'pen'}" style="margin-left:auto">${liq?.estado === 'informado' ? 'Aviso enviado' : 'Pendiente'}</span></div>
+        <div class="total">${$$(aPagar)}</div>
+        <div class="mute">${alias ? 'Transferí a este alias y avisá con el botón:' : 'Coordiná el pago con Hoki y avisá con el botón cuando lo hagas.'}</div>
+        ${alias ? `<div class="row"><span class="alias">${esc(alias)}</span><button class="sm" data-copy="${esc(alias)}">Copiar</button></div>` : ''}
+        ${liq?.estado === 'informado' ? `<span class="mute">Avisaste el ${fechaCorta(liq.informadoTs)}. Hoki lo va a confirmar.</span>` : `<button class="pri" data-informar="${pm}" data-monto="${aPagar}">Ya transferí</button>`}</div>`;
     const prods = k.productos || [];
     $('prods').innerHTML = prods.map((p, i) => `<button class="prod" data-p="${i}"><b>${esc(p.n)}</b><span>${$$(p.p)}</span></button>`).join('') || '<p class="mute">Cargá productos en "Productos y datos del kiosco".</p>';
     if (!editProds && !['kNom', 'kAlias'].includes(document.activeElement?.id)) { $('kNom').value = k.nombre || ''; $('kAlias').value = k.alias || ''; }
@@ -288,6 +303,11 @@ function main(auth, db) {
     try { await nuevoMov(a, { tipo: 'carga', estado: 'ok', monto: m }); $('efMonto').value = ''; toast('Acreditado ' + $$(m)); } catch (err) { toast(errTxt(err)); } };
   $('pend').onclick = async e => { const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]'); const id = ok?.dataset.ok || no?.dataset.no; if (!id) return; e.target.disabled = true;
     try { await updateDoc(doc(db, 'movs', id), { estado: ok ? 'ok' : 'rechazada', confirmo: S.user.uid, confirmado: Date.now() }); toast(ok ? 'Carga confirmada' : 'Carga rechazada'); } catch (err) { toast(errTxt(err)); } };
+  $('comPagar').onclick = async e => {
+    const c = e.target.closest('[data-copy]'); if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast('Alias copiado'); } catch { toast(c.dataset.copy); } return; }
+    const b = e.target.closest('[data-informar]'); if (!b) return; const k = kActual(), mes = +b.dataset.informar; b.disabled = true;
+    try { await setDoc(doc(db, 'liquidaciones', k.id + '_' + mes), { kiosco: k.id, mes, monto: +b.dataset.monto, pct: comisionDe(k), estado: 'informado', informadoTs: Date.now(), informo: S.user.uid }); toast('Aviso enviado a Hoki'); }
+    catch (err) { toast(errTxt(err)); b.disabled = false; } };
   $('btnPAdd').onclick = () => { const n = $('pN').value.trim(), p = Math.round(+$('pP').value); if (!n || !(p > 0)) return toast('Poné nombre y precio');
     editProds = [...(editProds || kActual().productos || []), { n, p }]; $('pN').value = ''; $('pP').value = ''; renderK(); };
   $('prodEd').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; editProds = [...(editProds || kActual().productos || [])]; editProds.splice(+b.dataset.del, 1); renderK(); };
@@ -295,20 +315,33 @@ function main(auth, db) {
     try { await updateDoc(doc(db, 'kioscos', k.id), { nombre: $('kNom').value.trim() || k.nombre, alias: $('kAlias').value.trim(), productos: editProds || k.productos || [] }); editProds = null; toast('Kiosco actualizado'); } catch (err) { toast(errTxt(err)); } };
 
   // =========================== PLATAFORMA (dueño) ===========================
+  const liqDe = k => S.liqMes.find(l => l.kiosco === k.id);
+  function estadoLiq(k) {
+    const l = liqDe(k), cerrado = S.pMes < mesKey();
+    if (l?.estado === 'pagado') return `<span class="pill ok">Cobrado ${fechaCorta(l.pagadoTs)}</span><button class="sm" data-despagar="${k.id}">Deshacer</button>`;
+    const btn = `<button class="sm ok" data-pagado="${k.id}">Marcar cobrado</button>`;
+    if (l?.estado === 'informado') return `<span class="pill inf">Avisó que pagó ${fechaCorta(l.informadoTs)}</span>${btn}`;
+    return cerrado ? `<span class="pill pen">Pendiente</span>${btn}` : `<span class="pill pen">Mes en curso</span>`;
+  }
   function renderP() {
     const ventas = id => S.allHoy.filter(m => m.kiosco === id && m.tipo === 'compra' && m.estado === 'ok').reduce((s, m) => s + m.monto, 0);
     const pend = id => S.allPend.filter(m => m.kiosco === id).length;
     $('pTot').textContent = $$(ventasDe(S.allHoy));
-    const meses = [0, 1, 2].map(i => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); return mesKey(d.getTime()); });
+    const meses = [0, 1, 2, 3, 4, 5].map(i => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); return mesKey(d.getTime()); });
     $('pMes').innerHTML = meses.map(m => `<option value="${m}"${m === S.pMes ? ' selected' : ''}>${mesNombre(m)}</option>`).join('');
     const vmTot = ventasDe(S.allMes), comTot = S.kioscos.reduce((s, k) => s + ventasDe(S.allMes, k.id) * comisionDe(k) / 100, 0);
     $('pMesVta').textContent = $$(vmTot); $('pMesCom').textContent = $$(comTot);
+    let cob = 0, inf = 0, pen = 0;
+    for (const k of S.kioscos) { const l = S.liqMes.find(x => x.kiosco === k.id), m = l?.monto ?? ventasDe(S.allMes, k.id) * comisionDe(k) / 100;
+      if (l?.estado === 'pagado') cob += m; else if (l?.estado === 'informado') inf += m; else pen += m; }
+    $('pCobrado').textContent = $$(cob); $('pInformado').textContent = $$(inf); $('pPorCobrar').textContent = $$(pen);
+    if (document.activeElement?.id !== 'ownAlias') $('ownAlias').value = S.plat?.alias || '';
     if (document.activeElement?.id !== 'defCom') $('defCom').value = S.plat?.comision ?? 0;
     $('nkCom').placeholder = 'Por defecto: ' + pctFmt(S.plat?.comision || 0);
     $('pList').innerHTML = S.kioscos.length ? S.kioscos.map(k => `<div class="card${k.activo === false ? ' off' : ''}">
       <div class="row"><div><h3>${esc(k.nombre)}</h3><div class="mute">${esc(k.escuela || '')}${k.ciudad ? ' · ' + esc(k.ciudad) : ''}${k.activo === false ? ' · <b>pausado</b>' : ''}</div></div>
       <div class="amt"><div class="total" style="font-size:22px">${$$(ventas(k.id))}</div><div class="mute">hoy${pend(k.id) ? ` · ${pend(k.id)} carga${pend(k.id) > 1 ? 's' : ''} pendiente${pend(k.id) > 1 ? 's' : ''}` : ''}</div></div></div>
-      <div class="com"><span>Ventas ${esc(mesNombre(S.pMes))}: <b>${$$(ventasDe(S.allMes, k.id))}</b></span><span>Comisión: <b>${$$(ventasDe(S.allMes, k.id) * comisionDe(k) / 100)}</b></span>
+      <div class="com"><span>Ventas ${esc(mesNombre(S.pMes))}: <b>${$$(ventasDe(S.allMes, k.id))}</b></span><span>Comisión: <b>${$$(liqDe(k)?.monto ?? ventasDe(S.allMes, k.id) * comisionDe(k) / 100)}</b></span>${estadoLiq(k)}
         <span class="row" style="gap:6px;margin-left:auto"><input type="number" min="0" max="50" step="0.1" id="cm-${k.id}" value="${typeof k.comision === 'number' ? k.comision : ''}" placeholder="${pctFmt(S.plat?.comision || 0)}" aria-label="Comisión en porcentaje">%<button class="sm" data-com="${k.id}">Guardar</button></span></div>
       <ul class="list">${(k.staff || []).map(e => `<li><span>${esc(e)}</span><button class="no sm amt" data-staff-del="${k.id}|${esc(e)}">Quitar</button></li>`).join('') || '<li class="mute">Sin personal asignado.</li>'}</ul>
       <div class="row"><input type="email" placeholder="Gmail de quien atiende" id="st-${k.id}" style="flex:1"><button class="sm" data-staff-add="${k.id}">Sumar</button></div>
@@ -329,6 +362,10 @@ function main(auth, db) {
       if (t.dataset.staffDel) { const [id, em] = t.dataset.staffDel.split('|'); const k = kioscoDe(id);
         await updateDoc(doc(db, 'kioscos', id), { staff: (k.staff || []).filter(x => x !== em) }); toast('Quitado'); }
       if (t.dataset.activo) { const k = kioscoDe(t.dataset.activo); await updateDoc(doc(db, 'kioscos', k.id), { activo: k.activo === false }); toast(k.activo === false ? 'Kiosco reactivado' : 'Kiosco pausado: las familias no lo ven para carnets nuevos'); }
+      if (t.dataset.pagado) { const k = kioscoDe(t.dataset.pagado), l = liqDe(k), monto = l?.monto ?? Math.round(ventasDe(S.allMes, k.id) * comisionDe(k) / 100);
+        await setDoc(doc(db, 'liquidaciones', k.id + '_' + S.pMes), { ...(l || {}), kiosco: k.id, mes: S.pMes, monto, pct: comisionDe(k), estado: 'pagado', pagadoTs: Date.now(), confirmo: S.user.uid }); toast('Comisión marcada como cobrada'); }
+      if (t.dataset.despagar) { const k = kioscoDe(t.dataset.despagar), l = liqDe(k);
+        await setDoc(doc(db, 'liquidaciones', k.id + '_' + S.pMes), { ...l, estado: l.informadoTs ? 'informado' : 'pendiente', pagadoTs: null }); toast('Vuelve a pendiente'); }
       if (t.dataset.com) { const v = $('cm-' + t.dataset.com).value.trim(); const n = v === '' ? null : Math.round(+v * 10) / 10;
         if (n !== null && !(n >= 0 && n <= 50)) return toast('La comisión va de 0 a 50%');
         await updateDoc(doc(db, 'kioscos', t.dataset.com), { comision: n }); toast(n === null ? 'Usa la comisión por defecto' : 'Comisión: ' + pctFmt(n)); }
@@ -337,7 +374,7 @@ function main(auth, db) {
   };
   $('pMes').onchange = e => { S.pMes = +e.target.value; subMes(); route(); };
   $('btnDefCom').onclick = async () => { const n = Math.round(+$('defCom').value * 10) / 10; if (!(n >= 0 && n <= 50)) return toast('La comisión va de 0 a 50%');
-    try { await updateDoc(doc(db, 'plataforma', 'config'), { comision: n }); toast('Comisión por defecto: ' + pctFmt(n)); } catch (err) { toast(errTxt(err)); } };
+    try { await updateDoc(doc(db, 'plataforma', 'config'), { comision: n, alias: $('ownAlias').value.trim() }); toast('Guardado'); } catch (err) { toast(errTxt(err)); } };
   $('btnOwn').onclick = async () => { const em = $('ownIn').value.trim().toLowerCase(); if (!okEmail(em)) return toast('Email no válido');
     const list = S.plat.owners || []; if (list.includes(em)) return toast('Ya está');
     try { await updateDoc(doc(db, 'plataforma', 'config'), { owners: [...list, em] }); $('ownIn').value = ''; toast('Sumado: ' + em); } catch (err) { toast(errTxt(err)); } };
