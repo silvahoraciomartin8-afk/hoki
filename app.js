@@ -239,13 +239,17 @@ function main(auth, db) {
     $('comTxt').textContent = pc ? `Hoki cobra el ${pctFmt(pc)} de las ventas con crédito. Resumen de ${mesNombre(mesKey())}.` : `Este kiosco no tiene comisión. Resumen de ${mesNombre(mesKey())}.`;
     $('comVta').textContent = $$(vm); $('comMonto').textContent = $$(vm * pc / 100);
     const pm = mesPrev(), liq = S.liqK.find(l => l.mes === pm), aPagar = liq?.monto ?? Math.round(ventasDe(S.prevK) * pc / 100), alias = S.plat?.alias;
-    $('comPagar').innerHTML = !aPagar && !liq ? '' : liq?.estado === 'pagado'
+    const prox = new Date(); prox.setDate(1); prox.setMonth(prox.getMonth() + 1);
+    const info = `<div class="pagar"><div class="row"><b>Próximo pago</b><span class="pill pen" style="margin-left:auto">Mes en curso</span></div>
+      <span class="mute">La comisión de ${esc(mesNombre(mesKey()))} (${$$(vm * pc / 100)} hasta hoy) se paga a partir del ${prox.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })}${alias ? ', por transferencia a:' : '.'}</span>
+      ${alias ? `<div class="row"><span class="alias">${esc(alias)}</span><button class="sm" data-copy="${esc(alias)}">Copiar</button></div>` : ''}</div>`;
+    $('comPagar').innerHTML = (!aPagar && !liq ? '' : liq?.estado === 'pagado'
       ? `<div class="pagar ok"><div class="row"><b>Comisión de ${esc(mesNombre(pm))}</b><span class="pill ok" style="margin-left:auto">Pagada ✓</span></div><span class="mute">${$$(liq.monto)} · recibida el ${fechaCorta(liq.pagadoTs)}. ¡Gracias!</span></div>`
       : `<div class="pagar pen"><div class="row"><b>A pagar: comisión de ${esc(mesNombre(pm))}</b><span class="pill ${liq?.estado === 'informado' ? 'inf' : 'pen'}" style="margin-left:auto">${liq?.estado === 'informado' ? 'Aviso enviado' : 'Pendiente'}</span></div>
         <div class="total">${$$(aPagar)}</div>
         <div class="mute">${alias ? 'Transferí a este alias y avisá con el botón:' : 'Coordiná el pago con Hoki y avisá con el botón cuando lo hagas.'}</div>
         ${alias ? `<div class="row"><span class="alias">${esc(alias)}</span><button class="sm" data-copy="${esc(alias)}">Copiar</button></div>` : ''}
-        ${liq?.estado === 'informado' ? `<span class="mute">Avisaste el ${fechaCorta(liq.informadoTs)}. Hoki lo va a confirmar.</span>` : `<button class="pri" data-informar="${pm}" data-monto="${aPagar}">Ya transferí</button>`}</div>`;
+        ${liq?.estado === 'informado' ? `<span class="mute">Avisaste el ${fechaCorta(liq.informadoTs)}. Hoki lo va a confirmar.</span>` : `<button class="pri" data-informar="${pm}" data-monto="${aPagar}">Ya transferí</button>`}</div>`) + (pc ? info : '');
     const prods = k.productos || [];
     $('prods').innerHTML = prods.map((p, i) => `<button class="prod" data-p="${i}"><b>${esc(p.n)}</b><span>${$$(p.p)}</span></button>`).join('') || '<p class="mute">Cargá productos en "Productos y datos del kiosco".</p>';
     if (!editProds && !['kNom', 'kAlias'].includes(document.activeElement?.id)) { $('kNom').value = k.nombre || ''; $('kAlias').value = k.alias || ''; }
