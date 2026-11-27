@@ -171,11 +171,11 @@ function main(auth, db) {
     const k = kioscoDe(a.kiosco);
     const ms = movsDe(S.movsPadre, a.id), sl = saldoDe(ms), gh = gastoHoyDe(ms);
     const q = qrcode(0, 'M'); q.addData('KQ1|' + a.id + '|' + a.codigo); q.make();
-    $('carnet').innerHTML = `<div class="carnet"><div><div style="font-weight:800;font-size:14px">${esc(k ? k.nombre + ' · ' + (k.escuela || '') : 'Kiosco')}</div><h2 style="margin:4px 0 2px">${esc(a.nombre)}</h2><div style="font-weight:700">${esc(a.curso || '')}</div>
-      <div style="margin-top:14px;font-weight:700;font-size:14px">Saldo disponible</div><div class="saldo">${$$(sl)}</div>
-      <div style="margin-top:10px;font-size:14px;font-weight:700">Código: <span class="code">${esc(a.codigo)}</span></div>
-      <div style="font-size:14px;margin-top:6px">${a.limite ? `Hoy gastó ${$$(gh)} de ${$$(a.limite)}` : `Hoy gastó ${$$(gh)} · sin tope diario`}</div>
-      <div class="row" style="margin-top:12px;gap:8px"><button class="sm dark" data-edit>✏️ Editar</button><button class="sm white" data-print>🖨️ Imprimir</button><button class="sm white" data-pdf>PDF</button><button class="sm white" data-png>Imagen</button></div></div>
+    $('carnet').innerHTML = `<div class="carnet"><div><div style="font-weight:600;font-size:13px;color:#9fb0ac;letter-spacing:.02em">${esc(k ? k.nombre + ' · ' + (k.escuela || '') : 'Kiosco')}</div><h2 style="margin:4px 0 2px">${esc(a.nombre)}</h2><div style="font-weight:600;color:#c3d1cd">${esc(a.curso || '')}</div>
+      <div style="margin-top:16px;font-weight:600;font-size:13px;color:#9fb0ac">Saldo disponible</div><div class="saldo">${$$(sl)}</div>
+      <div style="margin-top:12px;font-size:13px;font-weight:600;color:#9fb0ac">Código&nbsp; <span class="code">${esc(a.codigo)}</span></div>
+      <div style="font-size:13.5px;margin-top:8px;color:#c3d1cd">${a.limite ? `Hoy gastó ${$$(gh)} de ${$$(a.limite)}` : `Hoy gastó ${$$(gh)} · sin tope diario`}</div>
+      <div class="row" style="margin-top:12px;gap:8px"><button class="sm dark" data-edit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Editar</button><button class="sm white" data-print><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Imprimir</button><button class="sm white" data-pdf>PDF</button><button class="sm white" data-png>Imagen</button></div></div>
       <div class="qr" aria-label="Código QR para mostrar en el kiosco">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div></div>`;
     $('movsFam').innerHTML = ms.length ? ms.slice(0, 50).map(m => movLi(m)).join('') : '<li class="mute">Todavía no hay movimientos.</li>';
     const alias = k?.alias;

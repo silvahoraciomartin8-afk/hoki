@@ -5,98 +5,139 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hoki · kiosco escolar</title>
 <meta name="description" content="Crédito para el kiosco de la escuela: los padres cargan, los chicos compran con QR.">
-<meta name="theme-color" content="#14c8a8">
+<meta name="theme-color" content="#0e1111">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: amable y práctica, como el mostrador del kiosco de la escuela.
-   IDEA: el carnet del alumno + el ticket del kiosco.
-   PICTURE: el carnet con QR grande (familia) y la caja con productos (kiosco).
-   COLOUR and TYPE: verde turquesa dominante, tinta carbón, rojo tomate de acento; Fredoka + Nunito.
-   LAYOUT: barra superior con pestañas, una columna en celular, dos columnas desde 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#edfaf7,#121a19);--card:light-dark(#ffffff,#1e2a22);--ink:light-dark(#22201c,#f5efe0);--mute:light-dark(#55665b,#a3b8aa);--y:#14c8a8;--yd:light-dark(#0e9e85,#0b8370);--r:#e5482f;--g:light-dark(#1f7a4d,#5fd39a);--line:light-dark(#c9eee6,#2c403c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: confiable y moderna, como una billetera digital pensada para la escuela.
+   IDEA: el carnet del alumno como tarjeta de pago oscura con su QR.
+   PICTURE: la tarjeta negra con saldo turquesa (familia) y la caja de cobro (kiosco).
+   COLOUR and TYPE: negro tinta + verde turquesa + grises fríos; Plus Jakarta Sans, Fredoka solo para la marca.
+   LAYOUT: barra negra fija, una columna en celular, dos columnas desde 900px. */
+:root{color-scheme:light;--bg:#f2f5f4;--card:#fff;--ink:#0e1111;--ink2:#36413f;--mute:#667370;--t:#14c8a8;--td:#08806b;--tl:#e2f7f2;--line:#e2e8e6;--r:#d93f45;--rl:#fdeced;--a:#9a6500;--al:#fdf3df;
+  --sh:0 1px 2px rgba(14,17,17,.04),0 10px 30px -14px rgba(14,17,17,.16);--dark:linear-gradient(140deg,#0e1111 0%,#122723 60%,#0f3a33 100%)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
-header{background:var(--y);color:#22201c;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;position:sticky;top:0;z-index:5}
-.logo{display:flex;align-items:center;gap:8px;font:700 22px Fredoka,sans-serif}
-.logo img{width:40px;height:40px;flex:none}
-nav{display:flex;gap:6px;margin-left:auto}
-nav a{font:600 16px Fredoka,sans-serif;color:#22201c;text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=true]{background:#22201c;color:var(--y)}
-main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 60px}
-.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3.2vw,28px);font-weight:800}h3{font-size:17px;font-weight:700}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:#0e1111;color:#fff;padding:10px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.logo{display:flex;align-items:center;gap:10px;font:700 24px Fredoka,sans-serif;letter-spacing:-.01em}
+.logo img{width:38px;height:38px;flex:none;border-radius:10px}
+.kname{font:600 13px "Plus Jakarta Sans",sans-serif;color:#9fb0ac;margin-left:2px}
+nav{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.06);padding:4px;border-radius:14px;flex-wrap:wrap}
+nav a{font-weight:600;font-size:14.5px;color:#c9d4d1;text-decoration:none;padding:8px 16px;border-radius:10px;min-height:40px;display:flex;align-items:center}
+nav a:hover{color:#fff}
+nav a[aria-current=true]{background:var(--t);color:#0e1111}
+.salir{background:transparent;color:#c9d4d1;border:1px solid rgba(255,255,255,.18)}
+.salir:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+nav.hide+.salir{margin-left:auto}
+main{max-width:1200px;margin:0 auto;padding:26px max(4vw,14px) 70px}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--sh)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mute{color:var(--mute);font-size:14px}
-button,.btn{font:700 16px Nunito,sans-serif;border:0;border-radius:14px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--line);color:var(--ink)}
-button.pri{background:#22201c;color:var(--y)}:root[data-theme=dark] button.pri{background:var(--y);color:#22201c}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--y);color:#22201c}}
-button.ok{background:var(--g);color:#fff}button.no{background:transparent;color:var(--r);border:2px solid var(--r)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--r);outline-offset:2px}
-button:disabled{opacity:.45;cursor:not-allowed}
-input,select{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
-label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
-.f{display:grid;gap:12px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800}
-.chip[aria-pressed=true]{border-color:var(--ink);background:var(--y);color:#22201c}
-/* carnet */
-.carnet{background:var(--y);color:#22201c;border-radius:24px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);box-shadow:0 10px 0 var(--yd)}
-@media(min-width:560px){.carnet{grid-template-columns:minmax(0,1fr) 210px;align-items:center}}
-.qr{background:#fff;border-radius:16px;padding:10px;aspect-ratio:1;display:grid;place-items:center;max-width:240px;width:100%;justify-self:center}
+button,.btn{font:600 15px "Plus Jakarta Sans",sans-serif;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:#edf1f0;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s,box-shadow .15s}
+button:hover,.btn:hover{background:#e3e9e7}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--ink);color:#fff}button.pri:hover{background:#1f2a28}
+button.ok{background:var(--td);color:#fff}button.ok:hover{background:#066b59}
+button.no{background:transparent;color:var(--r);box-shadow:inset 0 0 0 1.5px var(--r)}button.no:hover{background:var(--rl)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgba(20,200,168,.55);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{font:15.5px "Plus Jakarta Sans",sans-serif;padding:10px 13px;border-radius:12px;border:1.5px solid var(--line);background:#f8faf9;color:var(--ink);min-height:46px;width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--t);box-shadow:0 0 0 4px rgba(20,200,168,.18);background:#fff}
+label{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--ink2)}
+.f{display:grid;gap:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:700;box-shadow:var(--sh)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* carnet: tarjeta de pago */
+.carnet{position:relative;overflow:hidden;background:var(--dark);color:#fff;border-radius:26px;padding:26px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr);box-shadow:0 24px 48px -24px rgba(8,60,52,.7)}
+.carnet::before{content:"";position:absolute;width:340px;height:340px;right:-120px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(20,200,168,.35),transparent 70%);pointer-events:none}
+.carnet>*{position:relative}
+.carnet h2{font-size:26px}
+@media(min-width:560px){.carnet{grid-template-columns:minmax(0,1fr) 200px;align-items:center}}
+.qr{background:#fff;border-radius:18px;padding:10px;aspect-ratio:1;display:grid;place-items:center;max-width:230px;width:100%;justify-self:center;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
 .qr svg{width:100%;height:auto;display:block}
-.saldo{font:700 clamp(38px,8vw,56px)/1 Fredoka,sans-serif;white-space:nowrap}
-.code{font:700 20px Fredoka,sans-serif;letter-spacing:.12em;background:#22201c;color:var(--y);border-radius:10px;padding:4px 10px;display:inline-block}
-.list{list-style:none;margin:0;padding:0}
+.saldo{font:800 clamp(38px,7vw,50px)/1 "Plus Jakarta Sans",sans-serif;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.carnet .saldo,.alumno .saldo{color:var(--t)}
+.code{font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.18em;background:rgba(20,200,168,.14);color:var(--t);border:1px solid rgba(20,200,168,.35);border-radius:8px;padding:3px 10px;display:inline-block}
+button.dark{background:var(--t);color:#0e1111}button.dark:hover{background:#2ad8b8}
+button.white{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}button.white:hover{background:rgba(255,255,255,.16)}
+.list{list-style:none;margin:6px 0 0;padding:0}
 .list li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border:0}
-.amt{margin-left:auto;font-weight:800;white-space:nowrap;text-align:right}
-.plus{color:var(--g)}.minus{color:var(--r)}
-.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font:700 18px Fredoka}
-.dot.c{background:#d8f3e4;color:#1f7a4d}.dot.v{background:#fde0da;color:#b3301b}.dot.p{background:#fff0bf;color:#8a6400}
-.prods{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-.prod{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
-.prod b{font-size:15px}.prod span{font:700 18px Fredoka}
-.prod:active{transform:scale(.97)}
-.alumno{display:flex;gap:14px;align-items:center;background:var(--y);color:#22201c;border-radius:18px;padding:14px 16px;flex-wrap:wrap}
-.alumno .saldo{font-size:34px;margin-left:auto}
-.bar{height:10px;background:rgba(0,0,0,.12);border-radius:9px;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:#22201c}
-.total{font:700 30px Fredoka;white-space:nowrap}
-.msg{padding:10px 14px;border-radius:12px;font-weight:700;margin-top:10px}
-.msg.err{background:#fde0da;color:#9d2a17}.msg.okm{background:#d8f3e4;color:#17603b}
-.empty{text-align:center;padding:26px 10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22201c;color:var(--y);padding:12px 20px;border-radius:14px;font-weight:800;z-index:20;max-width:92vw}
+.list b{font-weight:600}
+.amt{margin-left:auto;font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.plus{color:var(--td)}.minus{color:var(--ink)}
+.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800;font-size:18px}
+.dot.c{background:var(--tl);color:var(--td)}.dot.v{background:#eef1f0;color:var(--ink2)}.dot.p{background:var(--al);color:var(--a)}
+.prods{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.prod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;min-height:88px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;box-shadow:0 1px 2px rgba(14,17,17,.04)}
+.prod:hover{background:#fff;border-color:var(--t);box-shadow:0 0 0 3px rgba(20,200,168,.15)}
+.prod b{font-size:14.5px;font-weight:600;color:var(--ink2)}.prod span{font-weight:800;font-size:18px}
+.alumno{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;background:var(--dark);color:#fff;border-radius:20px;padding:18px 20px;flex-wrap:wrap}
+.alumno .saldo{font-size:36px;margin-left:auto}
+.bar{height:8px;background:rgba(255,255,255,.14);border-radius:9px;overflow:hidden;width:100%;margin-top:6px}.bar i{display:block;height:100%;background:var(--t);border-radius:9px}
+.total{font-weight:800;font-size:26px;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.msg{padding:11px 14px;border-radius:12px;font-weight:600;font-size:14.5px;margin-top:12px}
+.msg.err{background:var(--rl);color:#a8262c}.msg.okm{background:var(--tl);color:#065f50}
+.empty{text-align:center;padding:34px 18px}
+.empty .ico{width:64px;height:64px;border-radius:18px;background:var(--tl);color:var(--td);display:grid;place-items:center;margin:0 auto 14px}
+.empty .ico .ic{width:30px;height:30px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px 12px 16px;border-radius:14px;font-weight:600;z-index:20;max-width:92vw;display:flex;gap:10px;align-items:center;box-shadow:0 16px 40px -12px rgba(0,0,0,.45)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--t);flex:none}
 .hide{display:none!important}
-details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
-.sm{font-size:14px;padding:8px 12px;min-height:38px}
-.tag{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#fff0bf;color:#8a6400}
-@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.94);opacity:0}}}
-.kname{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:4px}
-.salir{background:rgba(0,0,0,.12);color:#22201c}
-nav.hide+.salir{margin-left:auto}
-.login{max-width:420px;margin:4vh auto;text-align:center;display:grid;gap:14px;justify-items:center}
-.login form{width:100%;text-align:left}
-.sep{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute);font-size:14px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
-button.link{background:none;color:var(--ink);text-decoration:underline;padding:6px;min-height:auto;font-weight:600}
-button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:#22201c}
-.reader{margin-top:12px;border-radius:16px;overflow:hidden;background:#000;max-width:420px}
-#verifyBar{position:fixed;left:0;right:0;bottom:0;background:#22201c;color:#fff;padding:10px 16px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:15}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-left:auto;margin-right:6px;transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+.sm{font-size:13.5px;padding:7px 13px;min-height:36px;border-radius:10px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--al);color:var(--a)}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+/* ingreso */
+.auth{display:grid;gap:0;max-width:1000px;margin:3vh auto;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(14,17,17,.35);background:#fff}
+@media(min-width:860px){.auth{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.hero{position:relative;overflow:hidden;background:var(--dark);color:#fff;padding:clamp(28px,5vw,52px);display:flex;flex-direction:column;gap:22px}
+.hero::before{content:"";position:absolute;width:420px;height:420px;right:-160px;bottom:-200px;border-radius:50%;background:radial-gradient(circle,rgba(20,200,168,.4),transparent 70%)}
+.hero>*{position:relative}
+.hero h1{font-size:clamp(30px,4.2vw,44px);font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--t)}
+.hero p{color:#c3d1cd;margin:0;max-width:40ch}
+.benefits{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.benefits li{display:flex;gap:12px;align-items:center;font-weight:600}
+.benefits .ic{width:28px;height:28px;padding:5px;border-radius:9px;background:rgba(20,200,168,.18);color:var(--t)}
+.mini{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px;max-width:340px}
+.mini .qrm{width:58px;height:58px;border-radius:10px;background:#fff;flex:none;display:grid;place-items:center}
+.mini b{display:block;font-size:13px;color:#9fb0ac;font-weight:600}.mini strong{font-size:24px;color:var(--t);letter-spacing:-.02em}
+.login{padding:clamp(26px,4vw,48px);display:grid;gap:16px;align-content:center}
+.login form{width:100%}
+.btn-google{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);width:100%}
+.btn-google:hover{background:#f6f8f7}
+.sep{display:flex;align-items:center;gap:12px;width:100%;color:var(--mute);font-size:13px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+button.link{background:none;color:var(--td);padding:6px 0;min-height:auto;font-weight:600;justify-content:flex-start}
+button.link:hover{background:none;text-decoration:underline}
+.reader{margin-top:14px;border-radius:18px;overflow:hidden;background:#000;max-width:440px}
+#verifyBar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px 16px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:15}
 #verifyBar.hide{display:none}
-.card.off{opacity:.6}
-
+.card.off{opacity:.55}
+.sec{display:flex;align-items:center;gap:10px}
+.f{align-content:start}
+#codIn::placeholder{text-transform:none}
+#montos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#montos button{padding:10px 6px}
+@media(max-width:700px){header{padding:10px 14px}.salir{margin-left:auto}nav{order:3;width:100%;margin-left:0}nav a{flex:1;justify-content:center;padding:8px 6px}.card{padding:18px}main{padding-top:18px}.carnet{padding:22px}}
+.sec .ic{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--tl);color:var(--td)}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><img src="icons/icon.svg" alt="" width="40" height="40"><span>hoki</span><span id="kname" class="kname"></span></div>
+  <div class="logo"><img src="icons/icon.svg" alt="" width="38" height="38"><span>hoki</span><span id="kname" class="kname"></span></div>
   <nav id="nav" class="hide"><a href="#familia" data-v="familia">Familia</a><a href="#kiosco" data-v="kiosco" id="navK">Kiosco</a><a href="#plataforma" data-v="plataforma" id="navP">Plataforma</a></nav>
   <button id="btnSalir" class="sm hide salir">Salir</button>
 </header>
@@ -111,19 +152,30 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
 
   <!-- PANTALLA: ingresar -->
   <section id="v-login" class="hide">
-    <div class="login card">
-      <img src="icons/icon.svg" alt="" width="88" height="88">
-      <h2>Entrá a Hoki</h2>
-      <p class="mute">Crédito para el kiosco de la escuela: cargás saldo, tu hijo compra con su QR y ves cada compra al instante.</p>
-      <button class="pri" id="btnGoogle" style="width:100%">Entrar con Google</button>
-      <div class="sep"><span>o con tu email</span></div>
-      <form id="fLogin" class="f">
-        <div><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required></div>
-        <div><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" minlength="6" required></div>
-        <div class="row"><button class="pri" id="btnEntrar" style="flex:1">Entrar</button><button type="button" id="btnRegistro" style="flex:1">Crear cuenta</button></div>
-        <button type="button" id="btnOlvide" class="link">Me olvidé la contraseña</button>
-      </form>
-      <div id="loginMsg"></div>
+    <div class="auth">
+      <div class="hero">
+        <div class="logo"><img src="icons/icon.svg" alt="" width="38" height="38"><span>hoki</span></div>
+        <h1>El kiosco de la escuela, <em>sin efectivo</em>.</h1>
+        <p>Cargás crédito desde el celular, tu hijo compra con su carnet QR y vos ves cada compra al momento.</p>
+        <ul class="benefits">
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Crédito cargado desde casa</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Tope de gasto diario por hijo</li>
+          <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Aviso de cada compra en el momento</li>
+        </ul>
+        <div class="mini"><span class="qrm"><svg viewBox="0 0 21 21" width="44" height="44" aria-hidden="true"><path fill="#0e1111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm2 2h2v2h-2zM9 4h2v3H9zm0 5h3v2H9zm4 0h2v2h-2zm4 0h4v2h-4zM8 13h2v2H8zm3 0h3v2h-3zm4 2h2v3h-2zm2-2h4v2h-4zm2 4h2v4h-2zm-8 2h3v2h-3zm-2-3h2v2H9z"/></svg></span><span><b>Saldo disponible</b><strong>$ 8.300</strong></span></div>
+      </div>
+      <div class="login">
+        <div><h2>Entrá a tu cuenta</h2><p class="mute" style="margin:6px 0 0">Familias, kioscos y administradores entran por acá.</p></div>
+        <button class="btn-google" id="btnGoogle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14c-.2-.7-.4-1.3-.4-2s.1-1.4.4-2V7.2H2.1A11 11 0 0 0 1 12c0 1.8.4 3.4 1.1 4.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.2L5.8 10C6.7 7.4 9.1 5.4 12 5.4z"/></svg>Continuar con Google</button>
+        <div class="sep"><span>o con tu email</span></div>
+        <form id="fLogin" class="f">
+          <div><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required></div>
+          <div><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" minlength="6" required></div>
+          <div class="row"><button class="pri" id="btnEntrar" style="flex:1">Entrar</button><button type="button" id="btnRegistro" style="flex:1">Crear cuenta</button></div>
+          <button type="button" id="btnOlvide" class="link">Me olvidé la contraseña</button>
+        </form>
+        <div id="loginMsg"></div>
+      </div>
     </div>
   </section>
 
@@ -140,6 +192,7 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
   <section id="v-familia" class="hide">
     <div id="chips" class="chips"></div>
     <div id="famEmpty" class="card empty hide">
+      <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h4M7 14h7"/><circle cx="17" cy="11" r="1.5"/></svg></div>
       <h2>Sumá a tu hijo o hija</h2>
       <p class="mute">Cargás crédito, la app le genera un QR y con eso compra en el kiosco. Ves cada compra al instante.</p>
     </div>
@@ -165,7 +218,7 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
             <button class="pri">Crear carnet</button>
           </form>
         </details>
-        <details class="card" id="ajBox"><summary>✏️ Editar o eliminar carnet</summary>
+        <details class="card" id="ajBox"><summary>Editar o eliminar carnet</summary>
           <div class="f" style="margin-top:10px">
             <div><label for="ajNom">Nombre y apellido</label><input id="ajNom" maxlength="60"></div>
             <div class="row"><div style="flex:1"><label for="ajCur">Curso</label><input id="ajCur" maxlength="20"></div>
@@ -186,10 +239,10 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
       <div class="f">
         <div class="card">
           <div id="kSelBox" class="hide" style="margin-bottom:12px"><label for="kSel">Kiosco</label><select id="kSel"></select></div>
-          <h2>Cobrar</h2>
+          <div class="sec"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><h2>Cobrar</h2></div>
           <p class="mute">Escaneá el QR del carnet o escribí el código de 6 letras.</p>
-          <div class="row"><button class="pri" id="btnScan">📷 Escanear QR</button><button id="btnStop" class="hide">Cerrar cámara</button>
-            <label class="btn" for="scanFile">Desde una foto</label><input id="scanFile" type="file" accept="image/*" class="hide"></div>
+          <div class="row"><button class="pri" id="btnScan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Escanear QR</button><button id="btnStop" class="hide">Cerrar cámara</button>
+            <label class="btn" for="scanFile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Desde una foto</label><input id="scanFile" type="file" accept="image/*" class="hide"></div>
           <div id="reader" class="reader hide"></div>
           <div class="row" style="margin-top:10px"><input id="codIn" placeholder="Código, ej: K7M2QP" maxlength="6" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button id="btnCod">Buscar</button></div>
           <div id="scanMsg"></div>
