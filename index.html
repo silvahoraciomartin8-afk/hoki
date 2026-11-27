@@ -132,6 +132,14 @@ button.link:hover{background:none;text-decoration:underline}
 #codIn::placeholder{text-transform:none}
 #montos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#montos button{padding:10px 6px}
 @media(max-width:700px){header{padding:10px 14px}.salir{margin-left:auto}nav{order:3;width:100%;margin-left:0}nav a{flex:1;justify-content:center;padding:8px 6px}.card{padding:18px}main{padding-top:18px}.carnet{padding:22px}}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats>div{background:#f5f8f7;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.stats b{font-size:clamp(17px,2.4vw,22px);font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats .hl{background:var(--ink);border-color:var(--ink);color:#fff}.stats .hl span{color:#9fb0ac;font-size:14px}.stats .hl b{color:var(--t)}
+@media(max-width:520px){.stats.three{grid-template-columns:minmax(0,1fr)}}
+.tag.tq{background:var(--tl);color:var(--td)}
+.com{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#f5f8f7;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
+.com b{font-variant-numeric:tabular-nums}.com input{width:84px;min-height:38px;padding:6px 10px}
 .sec .ic{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--tl);color:var(--td)}
 </style>
 </head>
@@ -265,6 +273,9 @@ button.link:hover{background:none;text-decoration:underline}
         <div class="card"><div class="row"><h3>Cargas para confirmar</h3><span class="tag" id="nPend" style="margin-left:auto"></span></div>
           <p class="mute">Confirmá cuando recibas el pago (efectivo o transferencia).</p><ul class="list" id="pend"></ul></div>
         <div class="card"><div class="row"><h3>Ventas de hoy</h3><span class="total" id="vtaHoy" style="margin-left:auto"></span></div><ul class="list" id="movsK"></ul></div>
+        <div class="card" id="comBox"><div class="row"><h3>Comisión Hoki</h3><span class="tag tq" id="comPct" style="margin-left:auto"></span></div>
+          <p class="mute" id="comTxt" style="margin:6px 0 0"></p>
+          <div class="stats"><div><span class="mute">Ventas del mes</span><b id="comVta"></b></div><div><span class="mute">Comisión del mes</span><b id="comMonto"></b></div></div></div>
         <details class="card"><summary>Productos y datos del kiosco</summary>
           <div class="f" style="margin-top:10px">
             <div><label for="kNom">Nombre del kiosco</label><input id="kNom" maxlength="40"></div>
@@ -281,8 +292,9 @@ button.link:hover{background:none;text-decoration:underline}
   <section id="v-plataforma" class="hide">
     <div class="grid">
       <div class="f">
-        <div class="card"><h2>Kioscos</h2><p class="mute">Cada kiosco tiene su escuela, sus productos y las personas que lo atienden.</p>
-          <div class="row" style="margin-top:6px"><span class="mute">Ventas de hoy en total</span><span class="total" id="pTot" style="margin-left:auto"></span></div></div>
+        <div class="card"><div class="row"><h2>Kioscos</h2><select id="pMes" style="width:auto;margin-left:auto"></select></div>
+          <p class="mute" style="margin:6px 0 0">La comisión se calcula sobre las ventas con crédito de cada kiosco.</p>
+          <div class="stats three"><div><span class="mute">Ventas de hoy</span><b id="pTot"></b></div><div><span class="mute">Ventas del mes</span><b id="pMesVta"></b></div><div class="hl"><span>Comisión del mes</span><b id="pMesCom"></b></div></div></div>
         <div id="pList" class="f"></div>
       </div>
       <div class="f">
@@ -291,10 +303,14 @@ button.link:hover{background:none;text-decoration:underline}
           <div><label for="nkNom">Nombre del kiosco</label><input id="nkNom" required maxlength="40" placeholder="Kiosco de Don Luis"></div>
           <div class="row"><div style="flex:2"><label for="nkEsc">Escuela</label><input id="nkEsc" required maxlength="60" placeholder="Escuela N° 12"></div>
           <div style="flex:1"><label for="nkCiu">Ciudad</label><input id="nkCiu" maxlength="40" placeholder="Formosa"></div></div>
-          <div><label for="nkMail">Gmail de quien lo atiende (opcional)</label><input id="nkMail" type="email" placeholder="kiosquero@gmail.com"></div>
+          <div class="row"><div style="flex:2"><label for="nkMail">Gmail de quien lo atiende (opcional)</label><input id="nkMail" type="email" placeholder="kiosquero@gmail.com"></div>
+          <div style="flex:1"><label for="nkCom">Comisión (%)</label><input id="nkCom" type="number" min="0" max="50" step="0.1" placeholder="Por defecto"></div></div>
           <button class="pri">Crear kiosco</button>
           <div id="kioMsg"></div>
         </form>
+        <div class="card f"><h3>Comisión por defecto</h3>
+          <p class="mute" style="margin:0">Se aplica a los kioscos que no tienen una comisión propia.</p>
+          <div class="row"><input id="defCom" type="number" min="0" max="50" step="0.1" style="flex:1"><span style="font-weight:700">%</span><button type="button" id="btnDefCom">Guardar</button></div></div>
         <details class="card"><summary>Dueños de la plataforma</summary>
           <div class="f" style="margin-top:10px">
             <p class="mute">Pueden ver todo y dar de alta kioscos. Tienen que entrar con Google.</p>

@@ -15,6 +15,9 @@ const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const genCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), v => ABC[v % ABC.length]).join('');
 const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const diaKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const mesKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() * 100 + d.getMonth() + 1; };
+const mesNombre = m => new Date(Math.floor(m / 100), m % 100 - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+const pctFmt = p => (Math.round(p * 10) / 10).toLocaleString('es-AR') + '%';
 const hora = t => { const d = new Date(t); return (t >= hoy0() ? 'Hoy ' : d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + ' ') + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); };
 const DEF_PRODS = [{ n: 'Alfajor', p: 900 }, { n: 'Agua 500 ml', p: 800 }, { n: 'Jugo', p: 1000 }, { n: 'Galletitas', p: 700 }, { n: 'Fruta', p: 500 }, { n: 'Sándwich', p: 1800 }, { n: 'Barra de cereal', p: 600 }, { n: 'Chocolatada', p: 1100 }];
 const okEmail = e => /^\S+@\S+\.\S+$/.test(e);
@@ -29,7 +32,7 @@ const errTxt = e => ({ 'auth/invalid-credential': 'Email o contraseña incorrect
 
 // ---------- estado ----------
 let S = {};
-const reset = user => { S = { user, plat: null, platLoaded: false, isOwner: false, kioscos: [], hijos: [], movsPadre: [], kid: null, pend: [], hoy: [], cur: null, curMovs: [], allHoy: [], allPend: [] }; };
+const reset = user => { S = { mesK: [], allMes: [], pMes: mesKey(), user, plat: null, platLoaded: false, isOwner: false, kioscos: [], hijos: [], movsPadre: [], kid: null, pend: [], hoy: [], cur: null, curMovs: [], allHoy: [], allPend: [] }; };
 reset(null);
 let sel = null, cart = [], editProds = null, ajFor = null, unsub = {}, scanner = null;
 const stop = k => { if (unsub[k]) { unsub[k](); delete unsub[k]; } };
@@ -117,6 +120,9 @@ function main(auth, db) {
     if (!id) return;
     unsub.pend = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('estado', '==', 'pendiente')), s => {
       S.pend = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.ts - b.ts); route(); }, e => console.warn(e));
+    stop('mesK'); S.mesK = [];
+    unsub.mesK = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('mes', '==', mesKey())), s => {
+      S.mesK = s.docs.map(d => d.data()); route(); }, e => console.warn(e));
     unsub.hoy = onSnapshot(query(collection(db, 'movs'), where('kiosco', '==', id), where('dia', '==', diaKey())), s => {
       S.hoy = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts); route(); }, e => console.warn(e));
   }
@@ -124,8 +130,14 @@ function main(auth, db) {
 
   function subOwner() {
     unsub.allHoy = onSnapshot(query(collection(db, 'movs'), where('dia', '==', diaKey())), s => { S.allHoy = s.docs.map(d => d.data()); route(); });
+    subMes();
     unsub.allPend = onSnapshot(query(collection(db, 'movs'), where('estado', '==', 'pendiente')), s => { S.allPend = s.docs.map(d => d.data()); route(); });
   }
+
+  function subMes() { stop('allMes'); S.allMes = [];
+    unsub.allMes = onSnapshot(query(collection(db, 'movs'), where('mes', '==', S.pMes)), s => { S.allMes = s.docs.map(d => d.data()); route(); }); }
+  const comisionDe = k => (k && typeof k.comision === 'number') ? k.comision : (S.plat?.comision || 0);
+  const ventasDe = (list, kid) => list.filter(m => (!kid || m.kiosco === kid) && m.tipo === 'compra' && m.estado === 'ok').reduce((s, m) => s + m.monto, 0);
 
   // ----- primer uso -----
   $('fSetup').onsubmit = async e => { e.preventDefault(); const u = S.user;
@@ -192,7 +204,7 @@ function main(auth, db) {
   $('btnCarga').onclick = async () => { const a = hijo(), m = Math.round(+$('montoOtro').value);
     if (!a || !(m >= 100)) return msg('cargaMsg', 'Elegí un monto de al menos $100.');
     $('btnCarga').disabled = true;
-    try { await addDoc(collection(db, 'movs'), { alumno: a.id, alumnoNombre: a.nombre, padre: S.user.uid, kiosco: a.kiosco, tipo: 'carga', estado: 'pendiente', monto: m, ts: Date.now(), dia: diaKey(), items: [], por: S.user.uid });
+    try { await addDoc(collection(db, 'movs'), { alumno: a.id, alumnoNombre: a.nombre, padre: S.user.uid, kiosco: a.kiosco, tipo: 'carga', estado: 'pendiente', monto: m, ts: Date.now(), dia: diaKey(), mes: mesKey(), items: [], por: S.user.uid });
       $('montoOtro').value = ''; msg('cargaMsg', `Pedido de ${$$(m)} enviado. Queda pendiente hasta que el kiosco confirme el pago.`, 1); } catch (err) { msg('cargaMsg', errTxt(err)); }
     $('btnCarga').disabled = false; };
   $('btnGuardarAj').onclick = async () => { const a = hijo(); if (!a) return; const nombre = $('ajNom').value.trim(); if (!nombre) return toast('Poné un nombre');
@@ -215,6 +227,10 @@ function main(auth, db) {
     const vh = S.hoy.filter(m => m.tipo === 'compra' && m.estado === 'ok');
     $('vtaHoy').textContent = $$(vh.reduce((s, m) => s + m.monto, 0));
     $('movsK').innerHTML = vh.length ? vh.slice(0, 40).map(m => movLi(m, 1)).join('') : '<li class="mute">Sin ventas con crédito hoy.</li>';
+    const pc = comisionDe(k), vm = ventasDe(S.mesK);
+    $('comPct').textContent = pctFmt(pc);
+    $('comTxt').textContent = pc ? `Hoki cobra el ${pctFmt(pc)} de las ventas con crédito. Resumen de ${mesNombre(mesKey())}.` : `Este kiosco no tiene comisión. Resumen de ${mesNombre(mesKey())}.`;
+    $('comVta').textContent = $$(vm); $('comMonto').textContent = $$(vm * pc / 100);
     const prods = k.productos || [];
     $('prods').innerHTML = prods.map((p, i) => `<button class="prod" data-p="${i}"><b>${esc(p.n)}</b><span>${$$(p.p)}</span></button>`).join('') || '<p class="mute">Cargá productos en "Productos y datos del kiosco".</p>';
     if (!editProds && !['kNom', 'kAlias'].includes(document.activeElement?.id)) { $('kNom').value = k.nombre || ''; $('kAlias').value = k.alias || ''; }
@@ -261,7 +277,7 @@ function main(auth, db) {
   $('cart').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; const i = cart[+b.dataset.rm]; if (--i.q <= 0) cart.splice(+b.dataset.rm, 1); renderVenta(); };
   $('btnVaciar').onclick = () => { cart = []; renderVenta(); };
   $('btnCerrar').onclick = () => { cerrarVenta(); scrollTo({ top: 0, behavior: 'smooth' }); };
-  const nuevoMov = (a, extra) => addDoc(collection(db, 'movs'), { alumno: a.id, alumnoNombre: a.nombre, padre: a.padre, kiosco: a.kiosco, ts: Date.now(), dia: diaKey(), por: S.user.uid, items: [], ...extra });
+  const nuevoMov = (a, extra) => addDoc(collection(db, 'movs'), { alumno: a.id, alumnoNombre: a.nombre, padre: a.padre, kiosco: a.kiosco, ts: Date.now(), dia: diaKey(), mes: mesKey(), por: S.user.uid, items: [], ...extra });
   $('btnCobrar').onclick = async () => { const a = S.cur; if (!a) return; const tot = cart.reduce((s, i) => s + i.p * i.q, 0), sl = saldoDe(S.curMovs), gh = gastoHoyDe(S.curMovs);
     if (tot > sl) return msg('ventaMsg', `Saldo insuficiente: tiene ${$$(sl)}.`);
     if (a.limite && gh + tot > a.limite) return msg('ventaMsg', `Supera el tope diario que puso la familia (${$$(a.limite)}). Le quedan ${$$(Math.max(0, a.limite - gh))} hoy.`);
@@ -282,10 +298,18 @@ function main(auth, db) {
   function renderP() {
     const ventas = id => S.allHoy.filter(m => m.kiosco === id && m.tipo === 'compra' && m.estado === 'ok').reduce((s, m) => s + m.monto, 0);
     const pend = id => S.allPend.filter(m => m.kiosco === id).length;
-    $('pTot').textContent = $$(S.allHoy.filter(m => m.tipo === 'compra' && m.estado === 'ok').reduce((s, m) => s + m.monto, 0));
+    $('pTot').textContent = $$(ventasDe(S.allHoy));
+    const meses = [0, 1, 2].map(i => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); return mesKey(d.getTime()); });
+    $('pMes').innerHTML = meses.map(m => `<option value="${m}"${m === S.pMes ? ' selected' : ''}>${mesNombre(m)}</option>`).join('');
+    const vmTot = ventasDe(S.allMes), comTot = S.kioscos.reduce((s, k) => s + ventasDe(S.allMes, k.id) * comisionDe(k) / 100, 0);
+    $('pMesVta').textContent = $$(vmTot); $('pMesCom').textContent = $$(comTot);
+    if (document.activeElement?.id !== 'defCom') $('defCom').value = S.plat?.comision ?? 0;
+    $('nkCom').placeholder = 'Por defecto: ' + pctFmt(S.plat?.comision || 0);
     $('pList').innerHTML = S.kioscos.length ? S.kioscos.map(k => `<div class="card${k.activo === false ? ' off' : ''}">
       <div class="row"><div><h3>${esc(k.nombre)}</h3><div class="mute">${esc(k.escuela || '')}${k.ciudad ? ' · ' + esc(k.ciudad) : ''}${k.activo === false ? ' · <b>pausado</b>' : ''}</div></div>
       <div class="amt"><div class="total" style="font-size:22px">${$$(ventas(k.id))}</div><div class="mute">hoy${pend(k.id) ? ` · ${pend(k.id)} carga${pend(k.id) > 1 ? 's' : ''} pendiente${pend(k.id) > 1 ? 's' : ''}` : ''}</div></div></div>
+      <div class="com"><span>Ventas ${esc(mesNombre(S.pMes))}: <b>${$$(ventasDe(S.allMes, k.id))}</b></span><span>Comisión: <b>${$$(ventasDe(S.allMes, k.id) * comisionDe(k) / 100)}</b></span>
+        <span class="row" style="gap:6px;margin-left:auto"><input type="number" min="0" max="50" step="0.1" id="cm-${k.id}" value="${typeof k.comision === 'number' ? k.comision : ''}" placeholder="${pctFmt(S.plat?.comision || 0)}" aria-label="Comisión en porcentaje">%<button class="sm" data-com="${k.id}">Guardar</button></span></div>
       <ul class="list">${(k.staff || []).map(e => `<li><span>${esc(e)}</span><button class="no sm amt" data-staff-del="${k.id}|${esc(e)}">Quitar</button></li>`).join('') || '<li class="mute">Sin personal asignado.</li>'}</ul>
       <div class="row"><input type="email" placeholder="Gmail de quien atiende" id="st-${k.id}" style="flex:1"><button class="sm" data-staff-add="${k.id}">Sumar</button></div>
       <div class="row" style="margin-top:10px"><button class="sm" data-ir="${k.id}">Abrir kiosco</button><button class="sm ${k.activo === false ? 'ok' : 'no'}" data-activo="${k.id}">${k.activo === false ? 'Reactivar' : 'Pausar'}</button></div></div>`).join('')
@@ -294,7 +318,7 @@ function main(auth, db) {
   }
   $('fKio').onsubmit = async e => { e.preventDefault(); const mail = $('nkMail').value.trim().toLowerCase();
     if (mail && !okEmail(mail)) return msg('kioMsg', 'El Gmail no es válido.');
-    try { await addDoc(collection(db, 'kioscos'), { nombre: $('nkNom').value.trim(), escuela: $('nkEsc').value.trim(), ciudad: $('nkCiu').value.trim(), alias: '', productos: DEF_PRODS, staff: mail ? [mail] : [], activo: true, creado: Date.now() });
+    try { await addDoc(collection(db, 'kioscos'), { nombre: $('nkNom').value.trim(), escuela: $('nkEsc').value.trim(), ciudad: $('nkCiu').value.trim(), alias: '', productos: DEF_PRODS, staff: mail ? [mail] : [], activo: true, comision: $('nkCom').value.trim() === '' ? null : Math.round(+$('nkCom').value * 10) / 10, creado: Date.now() });
       $('fKio').reset(); msg('kioMsg', 'Kiosco creado. ' + (mail ? 'Pasale el link de Hoki a ' + mail + ': entrando con ese Gmail ya ve la pestaña Kiosco.' : 'Sumá el Gmail de quien lo atiende cuando lo tengas.'), 1); } catch (err) { msg('kioMsg', errTxt(err)); } };
   $('pList').onclick = async e => {
     const t = e.target.closest('button'); if (!t) return;
@@ -305,9 +329,15 @@ function main(auth, db) {
       if (t.dataset.staffDel) { const [id, em] = t.dataset.staffDel.split('|'); const k = kioscoDe(id);
         await updateDoc(doc(db, 'kioscos', id), { staff: (k.staff || []).filter(x => x !== em) }); toast('Quitado'); }
       if (t.dataset.activo) { const k = kioscoDe(t.dataset.activo); await updateDoc(doc(db, 'kioscos', k.id), { activo: k.activo === false }); toast(k.activo === false ? 'Kiosco reactivado' : 'Kiosco pausado: las familias no lo ven para carnets nuevos'); }
+      if (t.dataset.com) { const v = $('cm-' + t.dataset.com).value.trim(); const n = v === '' ? null : Math.round(+v * 10) / 10;
+        if (n !== null && !(n >= 0 && n <= 50)) return toast('La comisión va de 0 a 50%');
+        await updateDoc(doc(db, 'kioscos', t.dataset.com), { comision: n }); toast(n === null ? 'Usa la comisión por defecto' : 'Comisión: ' + pctFmt(n)); }
       if (t.dataset.ir) { setKiosco(t.dataset.ir); pickKiosco(); location.hash = 'kiosco'; }
     } catch (err) { toast(errTxt(err)); }
   };
+  $('pMes').onchange = e => { S.pMes = +e.target.value; subMes(); route(); };
+  $('btnDefCom').onclick = async () => { const n = Math.round(+$('defCom').value * 10) / 10; if (!(n >= 0 && n <= 50)) return toast('La comisión va de 0 a 50%');
+    try { await updateDoc(doc(db, 'plataforma', 'config'), { comision: n }); toast('Comisión por defecto: ' + pctFmt(n)); } catch (err) { toast(errTxt(err)); } };
   $('btnOwn').onclick = async () => { const em = $('ownIn').value.trim().toLowerCase(); if (!okEmail(em)) return toast('Email no válido');
     const list = S.plat.owners || []; if (list.includes(em)) return toast('Ya está');
     try { await updateDoc(doc(db, 'plataforma', 'config'), { owners: [...list, em] }); $('ownIn').value = ''; toast('Sumado: ' + em); } catch (err) { toast(errTxt(err)); } };

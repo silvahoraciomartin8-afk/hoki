@@ -1,6 +1,6 @@
 // Service worker de Hoki: permite instalar la app y abrirla rápido.
 // Los datos (saldos, compras) siempre vienen de Firebase en vivo.
-const CACHE = 'hoki-v3';
+const CACHE = 'hoki-v4';
 const SHELL = ['./', './index.html', './app.js', './print.js', './firebase-config.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
