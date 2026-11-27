@@ -90,13 +90,14 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
 .reader{margin-top:12px;border-radius:16px;overflow:hidden;background:#000;max-width:420px}
 #verifyBar{position:fixed;left:0;right:0;bottom:0;background:#22201c;color:#fff;padding:10px 16px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:15}
 #verifyBar.hide{display:none}
+.card.off{opacity:.6}
 
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><img src="icons/icon.svg" alt="" width="40" height="40"><span>hoki</span><span id="kname" class="kname"></span></div>
-  <nav id="nav" class="hide"><a href="#familia" data-v="familia">Familia</a><a href="#kiosco" data-v="kiosco">Kiosco</a></nav>
+  <nav id="nav" class="hide"><a href="#familia" data-v="familia">Familia</a><a href="#kiosco" data-v="kiosco" id="navK">Kiosco</a><a href="#plataforma" data-v="plataforma" id="navP">Plataforma</a></nav>
   <button id="btnSalir" class="sm hide salir">Salir</button>
 </header>
 <main>
@@ -126,16 +127,12 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
     </div>
   </section>
 
-  <!-- PANTALLA: primer uso, configurar el kiosco -->
+  <!-- PANTALLA: primer uso, configurar la plataforma -->
   <section id="v-setup" class="hide card">
-    <h2>Configurar el kiosco</h2>
-    <p>Todavía nadie configuró este kiosco. Si sos quien lo atiende, completá estos datos: vas a quedar como <b>administrador</b> (podés sumar a otras personas después).</p>
-    <form id="fSetup" class="f">
-      <div><label for="sNom">Nombre del kiosco</label><input id="sNom" required maxlength="40" placeholder="Kiosco de la Escuela N° 12"></div>
-      <div><label for="sAlias">Alias o CBU para transferencias (opcional)</label><input id="sAlias" maxlength="60"></div>
-      <button class="pri">Crear kiosco y ser administrador</button>
-    </form>
-    <p class="mute">Si sos padre o madre, esperá a que el kiosco termine de configurarse y volvé a entrar.</p>
+    <h2>Configurar Hoki</h2>
+    <p>Todavía nadie configuró esta plataforma. Si sos el responsable de Hoki, tocá el botón: vas a quedar como <b>dueño</b> y después das de alta cada kiosco con el Gmail de quien lo atiende.</p>
+    <form id="fSetup" class="f"><button class="pri">Ser el dueño de esta plataforma</button></form>
+    <p class="mute">Si sos padre, madre o kiosquero, esperá a que Hoki esté configurado y volvé a entrar.</p>
     <div id="setupMsg"></div>
   </section>
 
@@ -161,6 +158,7 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
         <div class="card"><h3>Movimientos</h3><ul class="list" id="movsFam"></ul></div>
         <details class="card" id="altaBox"><summary>Agregar hijo/a</summary>
           <form id="fAlta" class="f" style="margin-top:10px">
+            <div><label for="aKio">Escuela / kiosco</label><select id="aKio" required></select></div>
             <div><label for="aNom">Nombre y apellido</label><input id="aNom" required maxlength="60"></div>
             <div class="row"><div style="flex:1"><label for="aCur">Curso</label><input id="aCur" placeholder="3° B" maxlength="20"></div>
             <div style="flex:1"><label for="aLim">Tope diario ($)</label><input id="aLim" type="number" min="0" step="100" placeholder="Sin tope"></div></div>
@@ -187,6 +185,7 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
     <div class="grid">
       <div class="f">
         <div class="card">
+          <div id="kSelBox" class="hide" style="margin-bottom:12px"><label for="kSel">Kiosco</label><select id="kSel"></select></div>
           <h2>Cobrar</h2>
           <p class="mute">Escaneá el QR del carnet o escribí el código de 6 letras.</p>
           <div class="row"><button class="pri" id="btnScan">📷 Escanear QR</button><button id="btnStop" class="hide">Cerrar cámara</button>
@@ -221,11 +220,33 @@ button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:
             <div class="row"><input id="pN" placeholder="Producto" style="flex:2"><input id="pP" type="number" min="0" step="50" placeholder="Precio" style="flex:1"><button id="btnPAdd">Agregar</button></div>
             <button class="pri" id="btnCfg">Guardar</button>
           </div></details>
-        <details class="card"><summary>Personas que atienden el kiosco</summary>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATAFORMA (dueño) -->
+  <section id="v-plataforma" class="hide">
+    <div class="grid">
+      <div class="f">
+        <div class="card"><h2>Kioscos</h2><p class="mute">Cada kiosco tiene su escuela, sus productos y las personas que lo atienden.</p>
+          <div class="row" style="margin-top:6px"><span class="mute">Ventas de hoy en total</span><span class="total" id="pTot" style="margin-left:auto"></span></div></div>
+        <div id="pList" class="f"></div>
+      </div>
+      <div class="f">
+        <form id="fKio" class="card f">
+          <h3>Dar de alta un kiosco</h3>
+          <div><label for="nkNom">Nombre del kiosco</label><input id="nkNom" required maxlength="40" placeholder="Kiosco de Don Luis"></div>
+          <div class="row"><div style="flex:2"><label for="nkEsc">Escuela</label><input id="nkEsc" required maxlength="60" placeholder="Escuela N° 12"></div>
+          <div style="flex:1"><label for="nkCiu">Ciudad</label><input id="nkCiu" maxlength="40" placeholder="Formosa"></div></div>
+          <div><label for="nkMail">Gmail de quien lo atiende (opcional)</label><input id="nkMail" type="email" placeholder="kiosquero@gmail.com"></div>
+          <button class="pri">Crear kiosco</button>
+          <div id="kioMsg"></div>
+        </form>
+        <details class="card"><summary>Dueños de la plataforma</summary>
           <div class="f" style="margin-top:10px">
-            <p class="mute">Pueden cobrar y confirmar cargas. Tienen que entrar con Google (o con un email verificado).</p>
-            <ul class="list" id="admins"></ul>
-            <div class="row"><input id="admIn" type="email" placeholder="email@gmail.com" style="flex:1"><button id="btnAdm">Sumar</button></div>
+            <p class="mute">Pueden ver todo y dar de alta kioscos. Tienen que entrar con Google.</p>
+            <ul class="list" id="owners"></ul>
+            <div class="row"><input id="ownIn" type="email" placeholder="email@gmail.com" style="flex:1"><button type="button" id="btnOwn">Sumar</button></div>
           </div></details>
       </div>
     </div>

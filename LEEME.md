@@ -1,4 +1,4 @@
-# Hoki · kiosco escolar — cómo ponerla en marcha
+# Hoki · plataforma de kioscos escolares — cómo ponerla en marcha
 
 Hoki es una app web que se instala en el celular. Los padres cargan crédito, los chicos compran en el kiosco mostrando su QR y los padres ven cada compra al instante.
 
@@ -29,7 +29,7 @@ Tiempo estimado: 20 a 30 minutos.
 3. Elegí **Iniciar en modo de producción**.
 4. Cuando termine, andá a la pestaña **Reglas**, borrá todo lo que hay, pegá el contenido completo del archivo **`firestore.rules`** y tocá **Publicar**.
 
-> Las reglas son las que protegen los datos: cada familia ve solo a sus hijos y solo el kiosco puede cobrar y confirmar cargas. No te saltees este paso.
+> Las reglas son las que protegen los datos: cada familia ve solo a sus hijos, cada kiosco ve solo a sus alumnos y solo el kiosco puede cobrar y confirmar cargas. No te saltees este paso.
 
 ## Paso 4 · Conectar la app con tu proyecto
 
@@ -52,15 +52,16 @@ Tiempo estimado: 20 a 30 minutos.
 1. En Firebase: **Authentication › Configuración › Dominios autorizados** › **Agregar dominio**.
 2. Escribí `TU-USUARIO.github.io` (sin `https://` y sin `/hoki`). Guardá.
 
-## Paso 7 · Configurar el kiosco (hacelo vos primero)
+## Paso 7 · Configurar la plataforma (hacelo vos primero)
 
 1. Abrí tu link y **entrá con Google**.
-2. Vas a ver la pantalla **Configurar el kiosco**: poné el nombre y el alias para transferencias, y tocá **Crear kiosco y ser administrador**.
-3. Listo: te aparecen las pestañas **Familia** y **Kiosco**. En *Kiosco › Productos y datos del kiosco* cargás tus productos y precios.
+2. Vas a ver **Configurar Hoki**: tocá **Ser el dueño de esta plataforma**.
+3. Te aparece la pestaña **Plataforma**. Ahí das de alta cada kiosco: nombre del kiosco, escuela, ciudad y el **Gmail de quien lo atiende**.
+4. Pasale el link de Hoki al kiosquero. Cuando entra con ese Gmail, ve la pestaña **Kiosco** y puede cargar sus productos, precios y su alias para transferencias.
 
-> ⚠️ El primero que configura el kiosco queda como administrador. Hacelo apenas publiques, antes de pasarles el link a las familias.
+> ⚠️ El primero que configura la plataforma queda como dueño. Hacelo apenas publiques, antes de pasar el link.
 
-Para sumar a otra persona que atienda el kiosco: *Kiosco › Personas que atienden el kiosco*, escribí su email de Gmail y tocá **Sumar**. Esa persona tiene que entrar con Google.
+Desde **Plataforma** también podés: ver las ventas del día de cada kiosco, sumar o quitar personal, **pausar** un kiosco (las familias dejan de verlo para carnets nuevos), abrir cualquier kiosco para atender vos, y sumar otros dueños.
 
 ## Paso 8 · Instalar en el celular
 
@@ -75,12 +76,12 @@ Queda con el ícono de Hoki, como cualquier app.
 
 **Familias**
 1. Entran con Google o con email y contraseña.
-2. Crean el carnet de cada hijo (nombre, curso y, si quieren, un tope de gasto por día).
+2. Crean el carnet de cada hijo: eligen la **escuela**, ponen nombre, curso y, si quieren, un tope de gasto por día. Cada hijo puede ser de una escuela distinta.
 3. Piden una carga y le pagan al kiosco en efectivo o por transferencia.
 4. Imprimen el carnet (4 por hoja A4, 7 × 10 cm) o lo guardan como imagen en el celular del chico.
 5. Ven el saldo y cada compra en el momento.
 
-**Kiosco**
+**Kiosco** (cada kiosquero ve solo su kiosco; si atiende más de uno, elige cuál arriba)
 1. Confirma las cargas cuando recibe el pago (o las rechaza).
 2. Toca **Escanear QR** y apunta la cámara al carnet. También puede escribir el código de 6 letras o leer el QR desde una foto.
 3. Toca los productos y **Cobrar con crédito**. La app no deja cobrar si no hay saldo o si se pasa del tope diario.
@@ -91,7 +92,7 @@ Queda con el ícono de Hoki, como cualquier app.
 
 ## Preguntas frecuentes
 
-**¿Cuánto cuesta Firebase?** El plan gratuito (Spark) alcanza de sobra para un kiosco escolar: 50.000 lecturas y 20.000 escrituras por día. No hace falta poner tarjeta.
+**¿Cuánto cuesta Firebase?** El plan gratuito (Spark) alcanza para varios kioscos: 50.000 lecturas y 20.000 escrituras por día. No hace falta poner tarjeta.
 
 **¿Qué pasa si un chico pierde el carnet?** La familia toca *Editar › Generar QR nuevo*. El carnet perdido deja de funcionar y se imprime uno nuevo.
 
@@ -100,3 +101,5 @@ Queda con el ícono de Hoki, como cualquier app.
 **Actualicé la app y no veo los cambios.** Cerrala y abrila de nuevo; la app se actualiza sola al tener conexión.
 
 **¿Y el pago automático con Mercado Pago?** Es un paso siguiente posible. Necesita una cuenta de Mercado Pago y un pequeño servidor (Firebase Functions, plan Blaze).
+
+**Si ya había configurado la versión anterior (de un solo kiosco):** no pasa nada. Subí los archivos nuevos a GitHub (reemplazando los viejos), pegá las reglas nuevas en Firestore y entrá de nuevo: te va a pedir configurar la plataforma.
