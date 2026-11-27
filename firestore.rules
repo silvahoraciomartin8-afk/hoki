@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Reglas de seguridad de Hoki.
+// - Cada familia ve y edita solo los carnets y movimientos de sus hijos.
+// - Las familias solo pueden PEDIR cargas (quedan pendientes).
+// - Solo los administradores del kiosco (emails en config/kiosco.admins, cuenta verificada)
+//   pueden cobrar, confirmar cargas y ver todos los datos.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    function cfgPath() { return /databases/$(database)/documents/config/kiosco; }
+    function isAdmin() {
+      return verified() && exists(cfgPath())
+        && request.auth.token.email.lower() in get(cfgPath()).data.admins;
+    }
+    function validMonto(m) { return m is number && m > 0 && m <= 1000000; }
+
+    match /config/kiosco {
+      allow read: if signedIn();
+      // El primero en configurar el kiosco queda como único administrador.
+      allow create: if verified()
+        && request.resource.data.admins == [request.auth.token.email.lower()];
+      allow update: if isAdmin()
+        && request.resource.data.admins is list
+        && request.resource.data.admins.size() > 0;
+    }
+
+    match /alumnos/{alumnoId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.padre == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.padre == request.auth.uid
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() > 0
+        && request.resource.data.nombre.size() <= 60
+        && request.resource.data.codigo is string
+        && request.resource.data.codigo.size() == 6;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.padre == request.auth.uid
+            && request.resource.data.padre == resource.data.padre);
+      allow delete: if isAdmin() || (signedIn() && resource.data.padre == request.auth.uid);
+    }
+
+    match /movs/{movId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.padre == request.auth.uid);
+      allow create: if (isAdmin() && validMonto(request.resource.data.monto))
+        || (signedIn()
+            && request.resource.data.tipo == 'carga'
+            && request.resource.data.estado == 'pendiente'
+            && request.resource.data.padre == request.auth.uid
+            && validMonto(request.resource.data.monto)
+            && get(/databases/$(database)/documents/alumnos/$(request.resource.data.alumno)).data.padre == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoki · kiosco escolar</title>
+<meta name="description" content="Crédito para el kiosco de la escuela: los padres cargan, los chicos compran con QR.">
+<meta name="theme-color" content="#14c8a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable y práctica, como el mostrador del kiosco de la escuela.
+   IDEA: el carnet del alumno + el ticket del kiosco.
+   PICTURE: el carnet con QR grande (familia) y la caja con productos (kiosco).
+   COLOUR and TYPE: verde turquesa dominante, tinta carbón, rojo tomate de acento; Fredoka + Nunito.
+   LAYOUT: barra superior con pestañas, una columna en celular, dos columnas desde 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#edfaf7,#121a19);--card:light-dark(#ffffff,#1e2a22);--ink:light-dark(#22201c,#f5efe0);--mute:light-dark(#55665b,#a3b8aa);--y:#14c8a8;--yd:light-dark(#0e9e85,#0b8370);--r:#e5482f;--g:light-dark(#1f7a4d,#5fd39a);--line:light-dark(#c9eee6,#2c403c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+header{background:var(--y);color:#22201c;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px Fredoka,sans-serif}
+.logo img{width:40px;height:40px;flex:none}
+nav{display:flex;gap:6px;margin-left:auto}
+nav a{font:600 16px Fredoka,sans-serif;color:#22201c;text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=true]{background:#22201c;color:var(--y)}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+button,.btn{font:700 16px Nunito,sans-serif;border:0;border-radius:14px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.pri{background:#22201c;color:var(--y)}:root[data-theme=dark] button.pri{background:var(--y);color:#22201c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--y);color:#22201c}}
+button.ok{background:var(--g);color:#fff}button.no{background:transparent;color:var(--r);border:2px solid var(--r)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.f{display:grid;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--y);color:#22201c}
+/* carnet */
+.carnet{background:var(--y);color:#22201c;border-radius:24px;padding:20px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);box-shadow:0 10px 0 var(--yd)}
+@media(min-width:560px){.carnet{grid-template-columns:minmax(0,1fr) 210px;align-items:center}}
+.qr{background:#fff;border-radius:16px;padding:10px;aspect-ratio:1;display:grid;place-items:center;max-width:240px;width:100%;justify-self:center}
+.qr svg{width:100%;height:auto;display:block}
+.saldo{font:700 clamp(38px,8vw,56px)/1 Fredoka,sans-serif;white-space:nowrap}
+.code{font:700 20px Fredoka,sans-serif;letter-spacing:.12em;background:#22201c;color:var(--y);border-radius:10px;padding:4px 10px;display:inline-block}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.amt{margin-left:auto;font-weight:800;white-space:nowrap;text-align:right}
+.plus{color:var(--g)}.minus{color:var(--r)}
+.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font:700 18px Fredoka}
+.dot.c{background:#d8f3e4;color:#1f7a4d}.dot.v{background:#fde0da;color:#b3301b}.dot.p{background:#fff0bf;color:#8a6400}
+.prods{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.prod{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.prod b{font-size:15px}.prod span{font:700 18px Fredoka}
+.prod:active{transform:scale(.97)}
+.alumno{display:flex;gap:14px;align-items:center;background:var(--y);color:#22201c;border-radius:18px;padding:14px 16px;flex-wrap:wrap}
+.alumno .saldo{font-size:34px;margin-left:auto}
+.bar{height:10px;background:rgba(0,0,0,.12);border-radius:9px;overflow:hidden;width:100%}.bar i{display:block;height:100%;background:#22201c}
+.total{font:700 30px Fredoka;white-space:nowrap}
+.msg{padding:10px 14px;border-radius:12px;font-weight:700;margin-top:10px}
+.msg.err{background:#fde0da;color:#9d2a17}.msg.okm{background:#d8f3e4;color:#17603b}
+.empty{text-align:center;padding:26px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22201c;color:var(--y);padding:12px 20px;border-radius:14px;font-weight:800;z-index:20;max-width:92vw}
+.hide{display:none!important}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.sm{font-size:14px;padding:8px 12px;min-height:38px}
+.tag{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:#fff0bf;color:#8a6400}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.94);opacity:0}}}
+.kname{font:600 14px Nunito,sans-serif;opacity:.75;margin-left:4px}
+.salir{background:rgba(0,0,0,.12);color:#22201c}
+nav.hide+.salir{margin-left:auto}
+.login{max-width:420px;margin:4vh auto;text-align:center;display:grid;gap:14px;justify-items:center}
+.login form{width:100%;text-align:left}
+.sep{display:flex;align-items:center;gap:10px;width:100%;color:var(--mute);font-size:14px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+button.link{background:none;color:var(--ink);text-decoration:underline;padding:6px;min-height:auto;font-weight:600}
+button.dark{background:#22201c;color:#14c8a8}button.white{background:#fff;color:#22201c}
+.reader{margin-top:12px;border-radius:16px;overflow:hidden;background:#000;max-width:420px}
+#verifyBar{position:fixed;left:0;right:0;bottom:0;background:#22201c;color:#fff;padding:10px 16px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;z-index:15}
+#verifyBar.hide{display:none}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="icons/icon.svg" alt="" width="40" height="40"><span>hoki</span><span id="kname" class="kname"></span></div>
+  <nav id="nav" class="hide"><a href="#familia" data-v="familia">Familia</a><a href="#kiosco" data-v="kiosco">Kiosco</a></nav>
+  <button id="btnSalir" class="sm hide salir">Salir</button>
+</header>
+<main>
+  <p id="status" class="mute"></p>
+
+  <!-- PANTALLA: falta configurar Firebase -->
+  <section id="v-noconfig" class="hide card empty">
+    <h2>Falta conectar Firebase</h2>
+    <p>Abrí el archivo <b>firebase-config.js</b> y pegá los datos de tu proyecto. La guía <b>LEEME.md</b> explica cómo, paso a paso.</p>
+  </section>
+
+  <!-- PANTALLA: ingresar -->
+  <section id="v-login" class="hide">
+    <div class="login card">
+      <img src="icons/icon.svg" alt="" width="88" height="88">
+      <h2>Entrá a Hoki</h2>
+      <p class="mute">Crédito para el kiosco de la escuela: cargás saldo, tu hijo compra con su QR y ves cada compra al instante.</p>
+      <button class="pri" id="btnGoogle" style="width:100%">Entrar con Google</button>
+      <div class="sep"><span>o con tu email</span></div>
+      <form id="fLogin" class="f">
+        <div><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" required></div>
+        <div><label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" minlength="6" required></div>
+        <div class="row"><button class="pri" id="btnEntrar" style="flex:1">Entrar</button><button type="button" id="btnRegistro" style="flex:1">Crear cuenta</button></div>
+        <button type="button" id="btnOlvide" class="link">Me olvidé la contraseña</button>
+      </form>
+      <div id="loginMsg"></div>
+    </div>
+  </section>
+
+  <!-- PANTALLA: primer uso, configurar el kiosco -->
+  <section id="v-setup" class="hide card">
+    <h2>Configurar el kiosco</h2>
+    <p>Todavía nadie configuró este kiosco. Si sos quien lo atiende, completá estos datos: vas a quedar como <b>administrador</b> (podés sumar a otras personas después).</p>
+    <form id="fSetup" class="f">
+      <div><label for="sNom">Nombre del kiosco</label><input id="sNom" required maxlength="40" placeholder="Kiosco de la Escuela N° 12"></div>
+      <div><label for="sAlias">Alias o CBU para transferencias (opcional)</label><input id="sAlias" maxlength="60"></div>
+      <button class="pri">Crear kiosco y ser administrador</button>
+    </form>
+    <p class="mute">Si sos padre o madre, esperá a que el kiosco termine de configurarse y volvé a entrar.</p>
+    <div id="setupMsg"></div>
+  </section>
+
+  <!-- FAMILIA -->
+  <section id="v-familia" class="hide">
+    <div id="chips" class="chips"></div>
+    <div id="famEmpty" class="card empty hide">
+      <h2>Sumá a tu hijo o hija</h2>
+      <p class="mute">Cargás crédito, la app le genera un QR y con eso compra en el kiosco. Ves cada compra al instante.</p>
+    </div>
+    <div class="grid">
+      <div>
+        <div id="carnet"></div>
+        <div class="card" style="margin-top:20px" id="cargaBox">
+          <h3>Cargar crédito</h3>
+          <p class="mute" id="pagoInfo"></p>
+          <div class="row" id="montos"></div>
+          <div class="row" style="margin-top:10px"><input id="montoOtro" type="number" inputmode="numeric" min="100" step="100" placeholder="Otro monto" style="flex:1"><button class="pri" id="btnCarga">Pedir carga</button></div>
+          <div id="cargaMsg"></div>
+        </div>
+      </div>
+      <div class="f">
+        <div class="card"><h3>Movimientos</h3><ul class="list" id="movsFam"></ul></div>
+        <details class="card" id="altaBox"><summary>Agregar hijo/a</summary>
+          <form id="fAlta" class="f" style="margin-top:10px">
+            <div><label for="aNom">Nombre y apellido</label><input id="aNom" required maxlength="60"></div>
+            <div class="row"><div style="flex:1"><label for="aCur">Curso</label><input id="aCur" placeholder="3° B" maxlength="20"></div>
+            <div style="flex:1"><label for="aLim">Tope diario ($)</label><input id="aLim" type="number" min="0" step="100" placeholder="Sin tope"></div></div>
+            <button class="pri">Crear carnet</button>
+          </form>
+        </details>
+        <details class="card" id="ajBox"><summary>✏️ Editar o eliminar carnet</summary>
+          <div class="f" style="margin-top:10px">
+            <div><label for="ajNom">Nombre y apellido</label><input id="ajNom" maxlength="60"></div>
+            <div class="row"><div style="flex:1"><label for="ajCur">Curso</label><input id="ajCur" maxlength="20"></div>
+            <div style="flex:1"><label for="ajLim">Tope diario ($, 0 = sin tope)</label><input id="ajLim" type="number" min="0" step="100"></div></div>
+            <button class="pri" id="btnGuardarAj">Guardar cambios</button>
+            <div class="row"><button id="btnNuevoQR">Generar QR nuevo</button></div>
+            <p class="mute">Si pierde el carnet o alguien vio el código, generá uno nuevo: el anterior deja de funcionar.</p>
+            <div id="delBox"></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- KIOSCO -->
+  <section id="v-kiosco" class="hide">
+    <div class="grid">
+      <div class="f">
+        <div class="card">
+          <h2>Cobrar</h2>
+          <p class="mute">Escaneá el QR del carnet o escribí el código de 6 letras.</p>
+          <div class="row"><button class="pri" id="btnScan">📷 Escanear QR</button><button id="btnStop" class="hide">Cerrar cámara</button>
+            <label class="btn" for="scanFile">Desde una foto</label><input id="scanFile" type="file" accept="image/*" class="hide"></div>
+          <div id="reader" class="reader hide"></div>
+          <div class="row" style="margin-top:10px"><input id="codIn" placeholder="Código, ej: K7M2QP" maxlength="6" autocapitalize="characters" style="flex:1;text-transform:uppercase"><button id="btnCod">Buscar</button></div>
+          <div id="scanMsg"></div>
+        </div>
+        <div id="venta" class="card hide pop">
+          <div class="alumno"><div><h3 id="vNom"></h3><div id="vCur" style="font-weight:700"></div></div><div class="saldo" id="vSaldo"></div>
+            <div style="width:100%"><div class="row" style="justify-content:space-between;font-size:14px;font-weight:700"><span id="vHoy"></span><span id="vLim"></span></div><div class="bar"><i id="vBar"></i></div></div></div>
+          <h3 style="margin:16px 0 10px">Productos</h3>
+          <div class="prods" id="prods"></div>
+          <ul class="list" id="cart" style="margin-top:12px"></ul>
+          <div class="row" style="margin-top:8px"><span class="mute">Total</span><span class="total" id="cTot" style="margin-left:auto">$0</span></div>
+          <div class="row" style="margin-top:10px"><button id="btnVaciar">Vaciar</button><button class="pri" id="btnCobrar" style="flex:1">Cobrar con crédito</button></div>
+          <div id="ventaMsg"></div>
+          <details style="margin-top:12px"><summary>Cargar crédito en efectivo</summary>
+            <div class="row"><input id="efMonto" type="number" min="100" step="100" placeholder="Monto" style="flex:1"><button class="ok" id="btnEf">Acreditar</button></div></details>
+          <button style="margin-top:10px" id="btnCerrar">Terminar y atender a otro</button>
+        </div>
+      </div>
+      <div class="f">
+        <div class="card"><div class="row"><h3>Cargas para confirmar</h3><span class="tag" id="nPend" style="margin-left:auto"></span></div>
+          <p class="mute">Confirmá cuando recibas el pago (efectivo o transferencia).</p><ul class="list" id="pend"></ul></div>
+        <div class="card"><div class="row"><h3>Ventas de hoy</h3><span class="total" id="vtaHoy" style="margin-left:auto"></span></div><ul class="list" id="movsK"></ul></div>
+        <details class="card"><summary>Productos y datos del kiosco</summary>
+          <div class="f" style="margin-top:10px">
+            <div><label for="kNom">Nombre del kiosco</label><input id="kNom" maxlength="40"></div>
+            <div><label for="kAlias">Alias / CBU para transferencias</label><input id="kAlias" maxlength="60"></div>
+            <ul class="list" id="prodEd"></ul>
+            <div class="row"><input id="pN" placeholder="Producto" style="flex:2"><input id="pP" type="number" min="0" step="50" placeholder="Precio" style="flex:1"><button id="btnPAdd">Agregar</button></div>
+            <button class="pri" id="btnCfg">Guardar</button>
+          </div></details>
+        <details class="card"><summary>Personas que atienden el kiosco</summary>
+          <div class="f" style="margin-top:10px">
+            <p class="mute">Pueden cobrar y confirmar cargas. Tienen que entrar con Google (o con un email verificado).</p>
+            <ul class="list" id="admins"></ul>
+            <div class="row"><input id="admIn" type="email" placeholder="email@gmail.com" style="flex:1"><button id="btnAdm">Sumar</button></div>
+          </div></details>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast hide" role="status"></div>
+<div id="verifyBar" class="hide"></div>
+<div id="reader-file" class="hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
